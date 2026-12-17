@@ -1,0 +1,109 @@
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local itemsFolder = Workspace:WaitForChild("Items")
+local fakeFolder = Workspace:FindFirstChild("FakeItemModels")
+
+local CROWBAR_POS = Vector3.new(499, 58, 99)
+local BATTERY_POS_1 = Vector3.new(436, 58, 66)
+local BATTERY_POS_2 = Vector3.new(435, 60, 73)
+local KEY_POS_1 = Vector3.new(563, 44, 88)
+local KEY_POS_2 = Vector3.new(576, 43, 79)
+local KEY_POS_3 = Vector3.new(499, 58, 99)
+
+local function getRootPart(): BasePart?
+	local character = player.Character or player.CharacterAdded:Wait()
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	return root and root:IsA("BasePart") and root or nil
+end
+
+local function getItemPosition(item: Instance): Vector3?
+	if item:IsA("BasePart") then
+		return item.Position
+	elseif item:IsA("Model") then
+		local hitbox = item:FindFirstChild("Hitbox")
+		if hitbox and hitbox:IsA("BasePart") then
+			return hitbox.Position
+		end
+		local handle = item:FindFirstChild("Handle")
+		if handle and handle:IsA("BasePart") then
+			return handle.Position
+		end
+		if item.PrimaryPart then
+			return item.PrimaryPart.Position
+		end
+		local part = item:FindFirstChildWhichIsA("BasePart", true)
+		return part and part.Position
+	end
+	return nil
+end
+
+local function movePlayerTo(pos: Vector3)
+	local root = getRootPart()
+	if not root then
+		return
+	end
+
+	local character = root.Parent
+	-- Se levanta ligeramente (+3 studs en Y) para evitar quedarse atascado en el suelo o partes
+	local targetCFrame = CFrame.new(pos + Vector3.new(0, 3, 0))
+
+	if character and character:IsA("Model") then
+		character:PivotTo(targetCFrame)
+	else
+		root.CFrame = targetCFrame
+	end
+end
+
+local function findRealItem(name: string): Instance?
+	for _, item in ipairs(itemsFolder:GetDescendants()) do
+		if item.Name == name then
+			if not (fakeFolder and item:IsDescendantOf(fakeFolder)) then
+				return item
+			end
+		end
+	end
+	return nil
+end
+
+local function moveToItem(name: string)
+	local item = findRealItem(name)
+	if item then
+		local pos = getItemPosition(item)
+		if pos then
+			movePlayerTo(pos)
+		end
+	else
+		warn("No se encontró un elemento llamado '" .. name .. "' en Workspace.Items.")
+	end
+end
+
+local function runAll()
+	-- 1. CrowbarTp: va a Crowbar, espera 2s y va a (499, 58, 99)
+	moveToItem("Crowbar")
+	task.wait(2)
+	movePlayerTo(CROWBAR_POS)
+
+	-- Espera 2s antes de iniciar MoverBattery
+	task.wait(2)
+
+	-- 2. MoverBattery: va a Battery, espera 2s -> (436, 58, 66), espera 2s -> (435, 60, 73)
+	moveToItem("Battery")
+	task.wait(2)
+	movePlayerTo(BATTERY_POS_1)
+	task.wait(2)
+	movePlayerTo(BATTERY_POS_2)
+
+	-- Espera 2s antes de iniciar PurpleKey
+	task.wait(2)
+
+	-- 3. PurpleKey: (563, 44, 88) -> 2s -> (576, 43, 79) -> 2s -> (499, 58, 99)
+	movePlayerTo(KEY_POS_1)
+	task.wait(2)
+	movePlayerTo(KEY_POS_2)
+	task.wait(2)
+	movePlayerTo(KEY_POS_3)
+end
+
+runAll()
