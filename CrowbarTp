@@ -1,0 +1,83 @@
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local itemsFolder = Workspace:WaitForChild("Items")
+local fakeFolder = Workspace:FindFirstChild("FakeItemModels")
+
+local TARGET_ITEM_NAME = "Crowbar"
+local FINAL_POS = Vector3.new(499, 58, 99)
+
+local function getRootPart(): BasePart?
+	local character = player.Character or player.CharacterAdded:Wait()
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	return root and root:IsA("BasePart") and root or nil
+end
+
+local function getItemPosition(item: Instance): Vector3?
+	if item:IsA("BasePart") then
+		return item.Position
+	elseif item:IsA("Model") then
+		local hitbox = item:FindFirstChild("Hitbox")
+		if hitbox and hitbox:IsA("BasePart") then
+			return hitbox.Position
+		end
+		local handle = item:FindFirstChild("Handle")
+		if handle and handle:IsA("BasePart") then
+			return handle.Position
+		end
+		if item.PrimaryPart then
+			return item.PrimaryPart.Position
+		end
+		local part = item:FindFirstChildWhichIsA("BasePart", true)
+		return part and part.Position
+	end
+	return nil
+end
+
+local function movePlayerTo(pos: Vector3)
+	local root = getRootPart()
+	if not root then
+		return
+	end
+
+	local character = root.Parent
+	-- Se levanta ligeramente (+3 studs en Y) para evitar quedarse atascado en el suelo o partes
+	local targetCFrame = CFrame.new(pos + Vector3.new(0, 3, 0))
+
+	if character and character:IsA("Model") then
+		character:PivotTo(targetCFrame)
+	else
+		root.CFrame = targetCFrame
+	end
+end
+
+-- Busca un ítem llamado "Crowbar" en Workspace.Items que no pertenezca a FakeItemModels
+local function findRealItem(name: string): Instance?
+	for _, item in ipairs(itemsFolder:GetDescendants()) do
+		if item.Name == name then
+			if not (fakeFolder and item:IsDescendantOf(fakeFolder)) then
+				return item
+			end
+		end
+	end
+	return nil
+end
+
+local function runSequence()
+	local crowbar = findRealItem(TARGET_ITEM_NAME)
+	if crowbar then
+		local crowbarPos = getItemPosition(crowbar)
+		if crowbarPos then
+			movePlayerTo(crowbarPos)
+		end
+	else
+		warn("No se encontró un elemento llamado '" .. TARGET_ITEM_NAME .. "' en Workspace.Items.")
+	end
+
+	-- Espera 3 segundos y mueve a (499, 58, 99)
+	task.wait(3)
+	movePlayerTo(FINAL_POS)
+end
+
+runSequence()
