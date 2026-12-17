@@ -1,0 +1,87 @@
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local itemsFolder = Workspace:WaitForChild("Items")
+local fakeFolder = Workspace:FindFirstChild("FakeItemModels")
+
+local POS_1 = Vector3.new(436, 58, 66)
+local POS_2 = Vector3.new(435, 60, 73)
+
+local function getRootPart(): BasePart?
+	local character = player.Character or player.CharacterAdded:Wait()
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	return root and root:IsA("BasePart") and root or nil
+end
+
+local function getBatteryPosition(battery: Instance): Vector3?
+	if battery:IsA("BasePart") then
+		return battery.Position
+	elseif battery:IsA("Model") then
+		local hitbox = battery:FindFirstChild("Hitbox")
+		if hitbox and hitbox:IsA("BasePart") then
+			return hitbox.Position
+		end
+		local handle = battery:FindFirstChild("Handle")
+		if handle and handle:IsA("BasePart") then
+			return handle.Position
+		end
+		if battery.PrimaryPart then
+			return battery.PrimaryPart.Position
+		end
+		local part = battery:FindFirstChildWhichIsA("BasePart", true)
+		return part and part.Position
+	end
+	return nil
+end
+
+local function movePlayerTo(pos: Vector3)
+	local root = getRootPart()
+	if not root then
+		return
+	end
+
+	local character = root.Parent
+	-- Se levanta ligeramente (+3 studs en Y) para evitar quedarse atascado en el suelo o partes
+	local targetCFrame = CFrame.new(pos + Vector3.new(0, 3, 0))
+
+	if character and character:IsA("Model") then
+		character:PivotTo(targetCFrame)
+	else
+		root.CFrame = targetCFrame
+	end
+end
+
+-- Busca un ítem llamado "Battery" en Workspace.Items que no pertenezca a FakeItemModels
+local function findRealBattery(): Instance?
+	for _, item in ipairs(itemsFolder:GetDescendants()) do
+		if item.Name == "Battery" then
+			if not (fakeFolder and item:IsDescendantOf(fakeFolder)) then
+				return item
+			end
+		end
+	end
+	return nil
+end
+
+local function runSequence()
+	local battery = findRealBattery()
+	if battery then
+		local batteryPos = getBatteryPosition(battery)
+		if batteryPos then
+			movePlayerTo(batteryPos)
+		end
+	else
+		warn("No se encontró un elemento llamado 'Battery' en Workspace.Items.")
+	end
+
+	-- Espera 3 segundos y mueve a (436, 58, 66)
+	task.wait(3)
+	movePlayerTo(POS_1)
+
+	-- Espera 2 segundos y mueve a (435, 60, 73)
+	task.wait(2)
+	movePlayerTo(POS_2)
+end
+
+runSequence()
