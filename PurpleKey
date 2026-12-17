@@ -1,0 +1,42 @@
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
+
+local POS_1 = Vector3.new(563, 44, 88)
+local POS_2 = Vector3.new(576, 43, 79)
+local POS_3 = Vector3.new(499, 58, 99)
+
+local function getRootPart(): BasePart?
+	local character = player.Character or player.CharacterAdded:Wait()
+	local root = character:WaitForChild("HumanoidRootPart", 10)
+	return root and root:IsA("BasePart") and root or nil
+end
+
+local function movePlayerTo(pos: Vector3)
+	local root = getRootPart()
+	if not root then
+		return
+	end
+
+	local character = root.Parent
+	-- Se eleva +3 studs en Y para evitar quedar atascado en el piso o partes
+	local targetCFrame = CFrame.new(pos + Vector3.new(0, 3, 0))
+
+	if character and character:IsA("Model") then
+		character:PivotTo(targetCFrame)
+	else
+		root.CFrame = targetCFrame
+	end
+end
+
+local function runSequence()
+	movePlayerTo(POS_1)
+
+	task.wait(1)
+	movePlayerTo(POS_2)
+
+	task.wait(2)
+	movePlayerTo(POS_3)
+end
+
+runSequence()
