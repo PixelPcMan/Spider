@@ -6,6 +6,16 @@ local Main = Window:NewTab("Main")
 local MainSection = Main:NewSection("Boton")
 
 --inicio
+MainSection:NewButton("Terminar", "Execute", function()
+	loadstring(game:HttpGet('hhhh'))()
+end)
+
+--new
+MainSection:NewButton("EquipTools", "AutoMatico", function()
+	loadstring(game:HttpGet('https://raw.githubusercontent.com/PixelPcMan/Universal/refs/heads/main/EquipTools'))()
+end)
+
+--new
 MainSection:NewButton("Deleted", "Execute", function()
 	loadstring(game:HttpGet('https://raw.githubusercontent.com/PixelPcMan/Spider/refs/heads/main/Deleted'))()
 end)
