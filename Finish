@@ -11,10 +11,14 @@ MainSection:NewButton("Terminar", "Execute", function()
 end)
 
 --new
-MainSection:NewButton("EquipTools", "AutoMatico", function()
-	loadstring(game:HttpGet('https://raw.githubusercontent.com/PixelPcMan/Universal/refs/heads/main/EquipTools'))()
+MainSection:NewToggle("EquipTools", "Automático", function(state)
+    if state then
+        pcall(function()
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/PixelPcMan/Universal/refs/heads/main/EquipTools"))()
+        end)
+    end
 end)
-
+--end
 --new
 MainSection:NewButton("Deleted", "Execute", function()
 	loadstring(game:HttpGet('https://raw.githubusercontent.com/PixelPcMan/Spider/refs/heads/main/Deleted'))()
