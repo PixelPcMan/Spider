@@ -7,7 +7,7 @@ local MainSection = Main:NewSection("Boton")
 
 --inicio
 MainSection:NewButton("Terminar", "Execute", function()
-	loadstring(game:HttpGet('hhhh'))()
+	loadstring(game:HttpGet('https://raw.githubusercontent.com/PixelPcMan/Spider/refs/heads/main/Terminar'))()
 end)
 
 --new
