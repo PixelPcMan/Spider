@@ -1,0 +1,48 @@
+local Workspace = game:GetService("Workspace")
+
+local TARGET_PATHS = {
+	"Workspace.Map01_Cabin.BunkerUnderground.SafeInBunker",
+	"Workspace.Map01_Cabin.DockGate.BoardEvent",
+}
+
+local TARGET_NAMES = {
+	SafeInBunker = true,
+	BoardEvent = true,
+}
+
+local function findByPath(fullPath: string): Instance?
+	local segments = string.split(fullPath, ".")
+	if segments[1] ~= "Workspace" then
+		return nil
+	end
+
+	local current: Instance = Workspace
+	for i = 2, #segments do
+		current = current:FindFirstChild(segments[i])
+		if not current then
+			return nil
+		end
+	end
+	return current
+end
+
+local function removeTarget(obj: Instance?)
+	if obj and obj.Parent then
+		obj:Destroy()
+	end
+end
+
+-- 1. Eliminar por ruta exacta
+for _, path in ipairs(TARGET_PATHS) do
+	removeTarget(findByPath(path))
+end
+
+-- 2. Respaldo: buscar si existen con ese nombre dentro de Map01_Cabin
+local cabin = Workspace:FindFirstChild("Map01_Cabin")
+if cabin then
+	for _, desc in ipairs(cabin:GetDescendants()) do
+		if TARGET_NAMES[desc.Name] then
+			removeTarget(desc)
+		end
+	end
+end
