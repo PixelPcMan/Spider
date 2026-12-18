@@ -12,6 +12,29 @@ local KEY_POS_1 = Vector3.new(563, 44, 88)
 local KEY_POS_2 = Vector3.new(576, 43, 79)
 local KEY_POS_3 = Vector3.new(499, 58, 99)
 
+local function removeSafeInBunker()
+	local cabin = Workspace:FindFirstChild("Map01_Cabin")
+	if cabin then
+		local bunker = cabin:FindFirstChild("BunkerUnderground")
+		local exactSafe = bunker and bunker:FindFirstChild("SafeInBunker")
+		if exactSafe then
+			exactSafe:Destroy()
+		end
+
+		for _, desc in ipairs(cabin:GetDescendants()) do
+			if desc.Name == "SafeInBunker" and desc.Parent then
+				desc:Destroy()
+			end
+		end
+	end
+
+	for _, desc in ipairs(Workspace:GetDescendants()) do
+		if desc.Name == "SafeInBunker" and desc.Parent then
+			desc:Destroy()
+		end
+	end
+end
+
 local function getRootPart(): BasePart?
 	local character = player.Character or player.CharacterAdded:Wait()
 	local root = character:WaitForChild("HumanoidRootPart", 10)
@@ -80,6 +103,9 @@ local function moveToItem(name: string)
 end
 
 local function runAll()
+	-- 0. Eliminar SafeInBunker antes de iniciar la ruta
+	removeSafeInBunker()
+
 	-- 1. CrowbarTp: va a Crowbar, espera 2s y va a (499, 58, 99)
 	moveToItem("Crowbar")
 	task.wait(2)
