@@ -6,21 +6,29 @@ local Main = Window:NewTab("Main")
 local MainSection = Main:NewSection("Boton")
 
 --inicio
-MainSection:NewButton("Terminar", "Execute", function()
-	loadstring(game:HttpGet('https://raw.githubusercontent.com/PixelPcMan/Spider/refs/heads/main/Terminar'))()
-end)
-
---new
-MainSection:NewToggle("EquipTools", "Automático", function(state)
+MainSection:NewToggle("EquipTools", "Loop", function(state)
     if state then
-        pcall(function()
-            loadstring(game:HttpGet("https://raw.githubusercontent.com/PixelPcMan/Universal/refs/heads/main/EquipTools"))()
+        _G.on = true
+        task.spawn(function()
+            while _G.on do
+                pcall(function()
+                    loadstring(game:HttpGet('https://raw.githubusercontent.com/PixelPcMan/Universal/refs/heads/main/EquipTools'))()
+                end)
+                wait(0.5)
+            end
         end)
+    else
+        _G.on = false
     end
 end)
 --end
 --new
-MainSection:NewButton("Deleted", "Execute", function()
+MainSection:NewButton("Terminar", "Execute", function()
+	loadstring(game:HttpGet('https://raw.githubusercontent.com/PixelPcMan/Spider/refs/heads/main/Terminar'))()
+end)
+--end
+--new
+MainSection:NewButton("Deleted", "caja,Maderas", function()
 	loadstring(game:HttpGet('https://raw.githubusercontent.com/PixelPcMan/Spider/refs/heads/main/Deleted'))()
 end)
 
